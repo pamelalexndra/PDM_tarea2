@@ -33,8 +33,9 @@ import com.pdmcourse2026.basictemplate.ui.components.ItemVotes
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultadoScreen(
+    questionId: Int,
     navigateBack: () -> Unit,
-    viewModel: ResultadosViewModel = viewModel(factory = ResultadosViewModel.Factory)
+    viewModel: ResultadosViewModel = viewModel(factory = ResultadosViewModel.provideFactory(questionId))
 ) {
     val opciones by viewModel.opciones.collectAsStateWithLifecycle()
 

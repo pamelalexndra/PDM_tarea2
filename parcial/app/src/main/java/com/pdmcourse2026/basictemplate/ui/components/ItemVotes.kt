@@ -45,7 +45,6 @@ fun ItemVotes(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Contenedor de la imagen
             Box(
                 modifier = Modifier
                     .size(64.dp)
@@ -71,7 +70,6 @@ fun ItemVotes(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Textos: Nombre y cantidad de votos
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = opcion.name,

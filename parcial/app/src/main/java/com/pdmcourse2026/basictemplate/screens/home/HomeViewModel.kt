@@ -1,8 +1,11 @@
 package com.pdmcourse2026.basictemplate.screens.home
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.pdmcourse2026.basictemplate.BasicTemplateApplication
 import com.pdmcourse2026.basictemplate.data.repositories.OptionRepository
 import com.pdmcourse2026.basictemplate.model.Opcion
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,15 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.viewmodel.initializer
-import com.pdmcourse2026.basictemplate.BasicTemplateApplication
 
 class HomeViewModel(
-    private val optionRepository: OptionRepository
+    private val optionRepository: OptionRepository,
+    private val questionId: Int
 ) : ViewModel() {
 
-    val opciones: StateFlow<List<Opcion>> = optionRepository.getOptions()
+    val opciones: StateFlow<List<Opcion>> = optionRepository.getOptions(questionId)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -35,17 +36,21 @@ class HomeViewModel(
                 val opcionVotada = opcion.copy(votes = opcion.votes + 1)
                 optionRepository.voteOption(opcionVotada)
                 _votedOptionId.value = opcion.id
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            } catch (e: Exception) { e.printStackTrace() }
+        }
+    }
+
+    fun addOption(name: String, imageUrl: String) {
+        viewModelScope.launch {
+            optionRepository.addOption(name, imageUrl, questionId)
         }
     }
 
     companion object {
-        val Factory = viewModelFactory {
+        fun provideFactory(questionId: Int) = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as BasicTemplateApplication
-                HomeViewModel(app.appProvider.provideOptionRepository())
+                HomeViewModel(app.appProvider.provideOptionRepository(), questionId)
             }
         }
     }
